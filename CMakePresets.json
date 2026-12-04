@@ -1,0 +1,17 @@
+{
+  "version": 5,
+  "configurePresets": [
+    {
+      "name": "gcc-release",
+      "displayName": "Windows GCC / MinGW Release",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/gcc-release",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_CXX_COMPILER": "g++"
+      }
+    }
+  ],
+  "buildPresets": [{ "name": "gcc-release", "configurePreset": "gcc-release" }],
+  "testPresets": [{ "name": "gcc-release", "configurePreset": "gcc-release", "output": { "outputOnFailure": true } }]
+}
