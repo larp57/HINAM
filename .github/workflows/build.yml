@@ -1,0 +1,45 @@
+name: Windows GCC build
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          install: >-
+            mingw-w64-x86_64-gcc
+            mingw-w64-x86_64-cmake
+            mingw-w64-x86_64-ninja
+            mingw-w64-x86_64-python
+      - name: Configure and compile with GCC
+        run: |
+          cmake --preset gcc-release
+          cmake --build --preset gcc-release --parallel 2
+      - name: Run core tests
+        run: ctest --preset gcc-release
+      - name: Run loopback integration tests
+        run: |
+          python tests/mock_server.py --port 11435 &
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
+          sleep 2
+          build/gcc-release/hinam_tests.exe 11435
+      - name: Package executable
+        run: |
+          cmake --install build/gcc-release --prefix app
+          cp README.md README.ru.md LICENSE THIRD_PARTY.md app/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HINAM-windows-x64
+          path: app/
